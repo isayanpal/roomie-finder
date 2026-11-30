@@ -1,12 +1,14 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import PageHeader from "@/components/layout/page-header";
+import PageShell from "@/components/layout/page-shell";
+import StateCard from "@/components/layout/state-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileData } from "@/constants/interfaces";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   Briefcase,
   Cigarette,
   Home,
@@ -61,50 +63,51 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fbf9f1] flex items-center justify-center p-6">
-        <div className="bg-white/60 backdrop-blur-xl rounded-3xl p-8 shadow-xl border border-[#ebd98d]/30 max-w-xl w-full flex flex-col items-center gap-6">
-          <Skeleton className="w-32 h-32 rounded-full bg-[#ebd98d]/20" />
-          <div className="space-y-3 w-full flex flex-col items-center">
-            <Skeleton className="h-8 w-48 bg-[#ebd98d]/20" />
-            <Skeleton className="h-4 w-32 bg-[#ebd98d]/20" />
+      <PageShell width="max-w-5xl">
+        <div
+          role="status"
+          aria-label="Loading profile"
+          className="grid gap-8 lg:grid-cols-12"
+        >
+          <div className="flex flex-col items-center gap-6 rounded-[2rem] border border-[#ebd98d]/40 bg-white/60 p-8 lg:col-span-4">
+            <Skeleton className="h-32 w-32 rounded-full" />
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="mt-4 h-12 w-full rounded-full" />
           </div>
-          <div className="w-full grid grid-cols-2 gap-4 mt-4">
-            <Skeleton className="h-24 rounded-2xl bg-[#ebd98d]/20" />
-            <Skeleton className="h-24 rounded-2xl bg-[#ebd98d]/20" />
+          <div className="space-y-6 lg:col-span-8">
+            <Skeleton className="h-56 rounded-[2rem]" />
+            <div className="grid gap-6 md:grid-cols-2">
+              <Skeleton className="h-48 rounded-[2rem]" />
+              <Skeleton className="h-48 rounded-[2rem]" />
+            </div>
           </div>
         </div>
-      </div>
+      </PageShell>
     );
   }
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-[#fbf9f1] flex items-center justify-center p-6">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="bg-white/80 backdrop-blur-xl rounded-[2rem] p-10 shadow-2xl border border-red-200/50 max-w-md w-full text-center"
+      <PageShell width="max-w-5xl">
+        <StateCard
+          tone="error"
+          icon={User}
+          title="Profile Not Found"
+          description="Failed to load profile information."
         >
-          <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <User className="w-8 h-8" />
-          </div>
-          <h2 className="text-xl font-bold text-[#100e06] mb-2">
-            Profile Not Found
-          </h2>
-          <p className="text-[#100e06]/60 mb-6">
-            Failed to load profile information.
-          </p>
-          <Link href="/">
-            <Button className="bg-[#100e06] text-white rounded-xl px-6">
-              Go Home
-            </Button>
-          </Link>
-        </motion.div>
-      </div>
+          <Button asChild variant="dark" size="xl" className="w-full">
+            <Link href="/">Go Home</Link>
+          </Button>
+        </StateCard>
+      </PageShell>
     );
   }
 
-  // Preference Pill Component
+  const detailTile =
+    "rounded-2xl border border-[#ebd98d]/40 bg-white/70 p-4 transition-colors hover:border-[#d2b53b]/50";
+
+  // Preference row component
   const PrefPill = ({
     icon: Icon,
     label,
@@ -114,180 +117,166 @@ export default function ProfilePage() {
     label: string;
     value: string;
   }) => (
-    <div className="flex items-center justify-between p-3 bg-white/50 rounded-xl border border-white/40 hover:bg-white/80 transition-colors">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#ebd98d]/40 bg-white/70 p-3 transition-colors hover:border-[#d2b53b]/50">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-[#d2b53b]/10 flex items-center justify-center text-[#d2b53b]">
-          <Icon className="w-4 h-4" />
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d2b53b]/15 text-[#8a7420]">
+          <Icon className="h-4 w-4" />
         </div>
         <span className="text-sm font-medium text-[#100e06]/70">{label}</span>
       </div>
-      <span className="text-sm font-semibold text-[#100e06] capitalize bg-white px-3 py-1 rounded-full shadow-sm">
+      <span className="rounded-full bg-[#fbf9f1] px-3 py-1 text-sm font-semibold capitalize text-[#100e06] shadow-sm ring-1 ring-[#ebd98d]/50">
         {value}
       </span>
     </div>
   );
 
-  return (
-    <div className="min-h-screen bg-[#fbf9f1] p-4 sm:p-6 lg:p-10 font-sans relative overflow-hidden">
-      {/* Dynamic Background Elements */}
-      <div className="fixed top-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-[#ebd98d]/20 rounded-full blur-[100px] pointer-events-none" />
-      <div className="fixed bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-[#ebd060]/10 rounded-full blur-[100px] pointer-events-none" />
+  const SectionHeading = ({
+    icon: Icon,
+    title,
+  }: {
+    icon: any;
+    title: string;
+  }) => (
+    <div className="mb-6 flex items-center gap-3">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ebd060] to-[#d2b53b] shadow-[0_8px_20px_-8px_rgba(210,181,59,0.9)]">
+        <Icon className="h-5 w-5 text-white" />
+      </div>
+      <h2 className="text-lg font-bold tracking-tight text-[#100e06]">
+        {title}
+      </h2>
+    </div>
+  );
 
+  return (
+    <PageShell width="max-w-5xl">
       <motion.div
-        className="max-w-5xl mx-auto relative z-10"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        {/* Navigation Header */}
-        <motion.div
-          variants={itemVariants}
-          className="flex items-center justify-between mb-8 sm:mb-12"
-        >
-          <Link href="/" className="group">
-            <div className="flex items-center gap-3 pl-2">
-              <div className="w-10 h-10 rounded-full bg-white/80 backdrop-blur shadow-sm flex items-center justify-center text-[#100e06] group-hover:scale-110 group-hover:bg-[#d2b53b] group-hover:text-white transition-all duration-300">
-                <ArrowLeft className="w-5 h-5" />
-              </div>
-              <span className="font-semibold text-[#100e06]/80 group-hover:text-[#100e06] transition-colors hidden sm:block">
-                Back to Feed
-              </span>
-            </div>
-          </Link>
-          <div className="px-4 py-2 bg-white/60 backdrop-blur rounded-full border border-white/50 shadow-sm">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#d2b53b]">
-              Profile View
-            </span>
-          </div>
+        <motion.div variants={itemVariants}>
+          <PageHeader
+            backHref="/match"
+            backLabel="Back to Feed"
+            eyebrow="Profile View"
+            title="Your"
+            accent="Profile"
+          />
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: Profile Card */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left column: identity */}
           <motion.div
             variants={itemVariants}
-            className="lg:col-span-4 flex flex-col gap-6"
+            className="flex flex-col gap-6 lg:col-span-4"
           >
-            <div className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-[2.5rem] p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] relative overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#ebd98d]/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+            <div className="group relative overflow-hidden rounded-[2rem] border border-[#ebd98d]/40 bg-white/70 p-8 shadow-[0_30px_80px_-45px_rgba(16,14,6,0.3)] backdrop-blur-xl">
+              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-[#ebd98d]/60 via-[#ebd060]/40 to-[#d2b53b]/40" />
 
-              <div className="flex flex-col items-center text-center relative z-10">
+              <div className="relative flex flex-col items-center text-center">
                 <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  className="relative mb-6"
+                  whileHover={{ scale: 1.04 }}
+                  className="relative mb-5 mt-4"
                 >
-                  <div className="absolute inset-0 bg-[#d2b53b] rounded-full blur opacity-20 scale-110"></div>
-                  <Avatar className="w-32 h-32 ring-[6px] ring-white shadow-xl">
+                  <Avatar className="h-32 w-32 shadow-xl ring-[6px] ring-white">
                     <AvatarImage
                       src={profile.profileImage || undefined}
                       alt={profile.name || "User"}
                       className="object-cover"
                     />
-                    <AvatarFallback className="bg-gradient-to-br from-[#d2b53b] to-[#ebd060] text-white text-4xl font-bold">
+                    <AvatarFallback className="bg-gradient-to-br from-[#d2b53b] to-[#ebd060] text-4xl font-bold text-white">
                       {profile.name?.[0] || "U"}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="absolute bottom-2 right-1 w-6 h-6 bg-green-500 rounded-full border-[3px] border-white shadow-sm flex items-center justify-center">
-                    <div className="w-2 h-2 bg-white/50 rounded-full animate-pulse"></div>
-                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-2 right-2 flex h-6 w-6 items-center justify-center rounded-full border-[3px] border-white bg-[#d2b53b] shadow-sm"
+                  >
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                  </span>
                 </motion.div>
 
-                <h1 className="text-3xl font-bold text-[#100e06] mb-1">
+                <h2 className="mb-1 text-2xl font-bold tracking-tight text-[#100e06]">
                   {profile.name}
-                </h1>
-                <p className="text-[#100e06]/60 font-medium">{profile.email}</p>
+                </h2>
+                <p className="break-all text-sm font-medium text-[#100e06]/55">
+                  {profile.email}
+                </p>
 
-                <div className="w-full h-px bg-gradient-to-r from-transparent via-[#d2b53b]/30 to-transparent my-6"></div>
+                <div className="my-6 h-px w-full bg-gradient-to-r from-transparent via-[#d2b53b]/40 to-transparent" />
 
-                <Link href="/preferences" className="w-full">
-                  <Button className="w-full bg-[#100e06] hover:bg-[#2a2a2a] text-[#fbf9f1] h-12 rounded-xl text-base font-medium shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
-                    <Settings className="w-4 h-4 mr-2" />
+                <Button asChild variant="dark" size="xl" className="w-full">
+                  <Link href="/preferences">
+                    <Settings className="h-4 w-4" />
                     Edit Preferences
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
 
-            {/* Quick Status / Extra Info could go here */}
-            <div className="bg-[#d2b53b] text-[#fbf9f1] rounded-[2rem] p-6 shadow-lg relative overflow-hidden">
-              <div className="absolute -right-4 -bottom-4 opacity-10">
-                <Zap className="w-32 h-32" />
-              </div>
-              <div className="relative z-10">
-                <h3 className="text-lg font-bold mb-1">Looking for Roomie?</h3>
-                <p className="text-white/80 text-sm mb-4">
+            <div className="relative overflow-hidden rounded-[2rem] bg-[#100e06] p-6 shadow-[0_30px_60px_-30px_rgba(16,14,6,0.6)]">
+              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#d2b53b]/30 blur-2xl" />
+              <Zap className="absolute -bottom-4 -right-4 h-28 w-28 text-white/[0.06]" />
+              <div className="relative">
+                <h3 className="mb-1 text-lg font-bold text-white">
+                  Looking for Roomie?
+                </h3>
+                <p className="mb-4 text-sm text-white/65">
                   Your profile is visible to others.
                 </p>
-                <div className="inline-flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm">
-                  <span className="w-2 h-2 bg-green-400 rounded-full"></span>
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#d2b53b]/20 px-3 py-1 text-xs font-semibold text-[#ebd060]">
+                  <span className="h-2 w-2 rounded-full bg-[#d2b53b]" />
                   Active Status
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Column: Details */}
+          {/* Right column: details */}
           <motion.div
             variants={itemVariants}
-            className="lg:col-span-8 space-y-6"
+            className="space-y-6 lg:col-span-8"
           >
-            {/* Basic Info Section */}
-            <div className="bg-white/40 backdrop-blur-md border border-white/60 rounded-[2rem] p-6 sm:p-8 hover:bg-white/50 transition-colors duration-500">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2.5 bg-white rounded-xl shadow-sm border border-[#ebd98d]/20">
-                  <User className="w-5 h-5 text-[#d2b53b]" />
-                </div>
-                <h2 className="text-xl font-bold text-[#100e06]">
-                  Personal Details
-                </h2>
-              </div>
+            <div className="rounded-[2rem] border border-[#ebd98d]/40 bg-white/60 p-6 backdrop-blur-md sm:p-8">
+              <SectionHeading icon={User} title="Personal Details" />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-white/50 border border-white/40 hover:border-[#d2b53b]/30 transition-colors">
-                  <span className="text-xs font-bold text-[#100e06]/40 uppercase tracking-wider block mb-1">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className={detailTile}>
+                  <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#100e06]/40">
                     Occupation
                   </span>
                   <div className="flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-[#d2b53b]" />
+                    <Briefcase className="h-4 w-4 shrink-0 text-[#bfa32a]" />
                     <span className="text-lg font-semibold text-[#100e06]">
                       {profile.occupation}
                     </span>
                   </div>
                 </div>
-                <div className="p-4 rounded-2xl bg-white/50 border border-white/40 hover:border-[#d2b53b]/30 transition-colors">
-                  <span className="text-xs font-bold text-[#100e06]/40 uppercase tracking-wider block mb-1">
+                <div className={detailTile}>
+                  <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#100e06]/40">
                     Location
                   </span>
                   <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#d2b53b]" />
+                    <MapPin className="h-4 w-4 shrink-0 text-[#bfa32a]" />
                     <span className="text-lg font-semibold text-[#100e06]">
                       {profile.location}
                     </span>
                   </div>
                 </div>
-                <div className="p-4 rounded-2xl bg-white/50 border border-white/40 hover:border-[#d2b53b]/30 transition-colors col-span-1 sm:col-span-2">
-                  <span className="text-xs font-bold text-[#100e06]/40 uppercase tracking-wider block mb-1">
+                <div className={`${detailTile} sm:col-span-2`}>
+                  <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[#100e06]/40">
                     Gender
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg font-semibold text-[#100e06] capitalize">
-                      {profile.gender}
-                    </span>
-                  </div>
+                  <span className="text-lg font-semibold capitalize text-[#100e06]">
+                    {profile.gender}
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Preferences Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white/40 backdrop-blur-md border border-white/60 rounded-[2rem] p-6 hover:bg-white/50 transition-colors">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2.5 bg-white rounded-xl shadow-sm border border-[#ebd98d]/20">
-                    <Home className="w-5 h-5 text-[#d2b53b]" />
-                  </div>
-                  <h2 className="text-lg font-bold text-[#100e06]">
-                    Living Habits
-                  </h2>
-                </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="rounded-[2rem] border border-[#ebd98d]/40 bg-white/60 p-6 backdrop-blur-md">
+                <SectionHeading icon={Home} title="Living Habits" />
                 <div className="space-y-3">
                   <PrefPill
                     icon={Home}
@@ -302,15 +291,8 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="bg-white/40 backdrop-blur-md border border-white/60 rounded-[2rem] p-6 hover:bg-white/50 transition-colors">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2.5 bg-white rounded-xl shadow-sm border border-[#ebd98d]/20">
-                    <Cigarette className="w-5 h-5 text-[#d2b53b]" />
-                  </div>
-                  <h2 className="text-lg font-bold text-[#100e06]">
-                    Lifestyle
-                  </h2>
-                </div>
+              <div className="rounded-[2rem] border border-[#ebd98d]/40 bg-white/60 p-6 backdrop-blur-md">
+                <SectionHeading icon={Cigarette} title="Lifestyle" />
                 <div className="space-y-3">
                   <PrefPill
                     icon={Cigarette}
@@ -318,7 +300,7 @@ export default function ProfilePage() {
                     value={profile.preferences.smoker}
                   />
                   {/* Placeholder for future lifestyle props */}
-                  <div className="flex items-center justify-center p-4 border border-dashed border-[#100e06]/10 rounded-xl text-xs text-[#100e06]/40">
+                  <div className="flex items-center justify-center rounded-2xl border border-dashed border-[#100e06]/10 p-4 text-xs text-[#100e06]/40">
                     More preferences coming soon
                   </div>
                 </div>
@@ -327,6 +309,6 @@ export default function ProfilePage() {
           </motion.div>
         </div>
       </motion.div>
-    </div>
+    </PageShell>
   );
 }

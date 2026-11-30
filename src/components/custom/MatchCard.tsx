@@ -1,12 +1,58 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { MatchCardProps } from "@/constants/interfaces";
 import { motion } from "framer-motion";
-import { Heart, MapPin, MessageCircle, User } from "lucide-react";
+import { Briefcase, MapPin, MessageCircle, User } from "lucide-react";
 import Link from "next/link";
 import type React from "react";
+
+const RADIUS = 20;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+/** Circular compatibility gauge shown in the card's top-right corner. */
+function MatchGauge({ percent }: { percent: number }) {
+  const value = Math.min(100, Math.max(0, percent ?? 0));
+
+  return (
+    <div
+      className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur"
+      role="img"
+      aria-label={`${value}% match`}
+    >
+      <svg viewBox="0 0 48 48" className="absolute inset-1 -rotate-90">
+        <circle
+          cx="24"
+          cy="24"
+          r={RADIUS}
+          fill="none"
+          strokeWidth="4"
+          className="stroke-[#100e06]/[0.07]"
+        />
+        <motion.circle
+          cx="24"
+          cy="24"
+          r={RADIUS}
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          className="stroke-[#d2b53b]"
+          strokeDasharray={CIRCUMFERENCE}
+          initial={{ strokeDashoffset: CIRCUMFERENCE }}
+          animate={{
+            strokeDashoffset: CIRCUMFERENCE * (1 - value / 100),
+          }}
+          transition={{ duration: 1, delay: 0.3, ease: "easeOut" }}
+        />
+      </svg>
+      <div className="relative text-center leading-none">
+        <span className="block text-[13px] font-bold text-[#100e06]">
+          {value}%
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export const MatchCard: React.FC<MatchCardProps> = ({
   userId,
@@ -17,98 +63,65 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   gender,
   occupation,
 }) => {
-  const chartData = [
-    { name: "match", value: matchPercent ?? 0, fill: "#d2b53b" },
-  ];
-
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      whileHover={{ y: -5 }}
-      className="w-full max-w-[280px] sm:max-w-[300px] mx-auto group perspective-1000"
+      className="group h-full"
     >
-      <Card className="overflow-hidden border-0 shadow-xl bg-white/10 backdrop-blur-md rounded-[2rem] relative h-full ring-1 ring-white/20 transition-all duration-300 group-hover:shadow-2xl group-hover:shadow-[#d2b53b]/10">
-        {/* Sleek Gradient Background Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/10 to-transparent opacity-50 z-0" />
-        <div className="absolute -top-20 -left-20 w-40 h-40 bg-[#d2b53b]/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-[#ebd060]/20 rounded-full blur-3xl" />
-
-        <div className="relative z-10 flex flex-col h-full pt-6">
-          {/* Avatar Section with Integrated Match Badge */}
-          <div className="relative mx-auto mb-4">
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="relative"
-            >
-              <div className="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-[#d2b53b] to-[#ebd060] shadow-lg">
-                <img
-                  src={userImage || "/placeholder.svg"}
-                  alt={userName}
-                  className="rounded-full w-full h-full object-cover border-2 border-white/80 bg-white"
-                />
-              </div>
-
-              {/* Floating Heart Icon */}
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ delay: 0.3 }}
-                className="absolute -bottom-1 -right-1 bg-white p-2 rounded-full shadow-md text-[#d2b53b]"
-              >
-                <Heart className="w-4 h-4 fill-current" />
-              </motion.div>
-
-              {/* Floating Match Score Badge */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4, type: "spring" }}
-                className="absolute -top-2 -right-4 bg-[#fff] text-[#100e06] text-[10px] font-bold px-2 py-1 rounded-full shadow-sm border border-[#d2b53b]/20 flex items-center gap-1"
-              >
-                <span className="text-[#d2b53b] text-xs">{matchPercent}%</span>{" "}
-                Match
-              </motion.div>
-            </motion.div>
+      <div className="relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-[#ebd98d]/40 bg-white/70 shadow-[0_20px_60px_-35px_rgba(16,14,6,0.3)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-1.5 hover:border-[#d2b53b]/60 hover:shadow-[0_35px_70px_-35px_rgba(210,181,59,0.55)]">
+        {/* Cover */}
+        <div className="relative h-24 bg-gradient-to-br from-[#ebd98d]/70 via-[#ebd060]/50 to-[#d2b53b]/60">
+          <div className="absolute -right-6 -top-10 h-32 w-32 rounded-full bg-white/30 blur-2xl" />
+          <div className="absolute right-4 top-4">
+            <MatchGauge percent={matchPercent} />
           </div>
-
-          {/* User Info */}
-          <CardContent className="px-5 pb-2 text-center space-y-3 flex-grow">
-            <div>
-              <h3 className="text-2xl font-bold text-[#100e06] tracking-tight mb-1">
-                {userName}
-              </h3>
-              <p className="text-xs font-medium text-[#100e06]/50 uppercase tracking-widest letter-spacing-2">
-                {occupation}
-              </p>
-            </div>
-
-            {/* Tags / Pills */}
-            <div className="flex flex-wrap justify-center gap-2 mt-3 text-xs font-medium text-[#100e06]/70">
-              <div className="px-3 py-1.5 rounded-full bg-white/40 border border-white/30 backdrop-blur-sm flex items-center gap-1.5 shadow-sm hover:bg-white/60 transition-colors">
-                <MapPin className="w-3 h-3 text-[#d2b53b]" />
-                {location}
-              </div>
-              <div className="px-3 py-1.5 rounded-full bg-white/40 border border-white/30 backdrop-blur-sm flex items-center gap-1.5 shadow-sm hover:bg-white/60 transition-colors capitalize">
-                <User className="w-3 h-3 text-[#d2b53b]" />
-                {gender}
-              </div>
-            </div>
-          </CardContent>
-
-          {/* Action Button */}
-          <CardFooter className="p-5 pt-2 mt-2">
-            <Link href={`/chat/${userId}`} className="w-full">
-              <Button className="w-full bg-gradient-to-r from-[#d2b53b] to-[#ebd060] hover:opacity-90 active:scale-[0.98] transition-all duration-300 text-white shadow-lg hover:shadow-xl hover:scale-[1.02] rounded-full py-6 font-semibold tracking-wide border-0">
-                <MessageCircle className="w-4 h-4 mr-2" />
-                Connect
-              </Button>
-            </Link>
-          </CardFooter>
         </div>
-      </Card>
-    </motion.div>
+
+        {/* Avatar overlapping the cover */}
+        <div className="relative -mt-12 px-6">
+          <div className="inline-block rounded-full bg-gradient-to-tr from-[#d2b53b] to-[#ebd060] p-1 shadow-lg transition-transform duration-500 group-hover:scale-105">
+            <img
+              src={userImage || "/placeholder.svg"}
+              alt={userName}
+              className="h-20 w-20 rounded-full border-[3px] border-white bg-white object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Info */}
+        <div className="flex flex-grow flex-col px-6 pb-2 pt-4">
+          <h3 className="truncate text-xl font-bold tracking-tight text-[#100e06]">
+            {userName}
+          </h3>
+          <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-[#100e06]/55">
+            <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#bfa32a]" />
+            <span className="truncate">{occupation}</span>
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-[#100e06]/70">
+            <span className="flex items-center gap-1.5 rounded-full border border-[#ebd98d]/60 bg-[#fbf9f1] px-3 py-1.5">
+              <MapPin className="h-3 w-3 text-[#bfa32a]" />
+              {location}
+            </span>
+            <span className="flex items-center gap-1.5 rounded-full border border-[#ebd98d]/60 bg-[#fbf9f1] px-3 py-1.5 capitalize">
+              <User className="h-3 w-3 text-[#bfa32a]" />
+              {gender}
+            </span>
+          </div>
+        </div>
+
+        {/* Action */}
+        <div className="p-6 pt-4">
+          <Button asChild variant="gold" size="xl" className="w-full">
+            <Link href={`/chat/${userId}`}>
+              <MessageCircle className="h-4 w-4" />
+              Connect
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </motion.article>
   );
 };

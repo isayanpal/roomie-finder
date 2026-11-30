@@ -10,17 +10,21 @@ import {
   MobileNavHeader,
   MobileNavToggle,
   MobileNavMenu,
+  isActivePath,
 } from "@/components/ui/resizable-navbar";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { LogIn, LogOut, User } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import NotificationBell from "./NotificationBell";
+import UserMenu, { getUserDisplay } from "./UserMenu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import toast from "react-hot-toast";
-import { Button } from "../ui/button";
 
 export default function NavbarWithAuth() {
   const router = useRouter();
+  const pathname = usePathname();
   const supabase = createClient();
 
   const [user, setUser] = useState<any | null>(null); // Use specific type if available
@@ -69,107 +73,138 @@ export default function NavbarWithAuth() {
   };
 
   return (
-    <div className="mt-5 relative w-full">
-      <Navbar>
-        {/* Desktop Navigation */}
-        <NavBody>
+    <Navbar>
+      {/* Desktop Navigation */}
+      <NavBody>
+        <NavbarLogo />
+        <NavItems items={navItems} />
+        <div className="relative z-20 flex items-center gap-2">
+          {user ? (
+            <>
+              <NotificationBell />
+              <UserMenu
+                user={user}
+                onProfile={profileRoute}
+                onLogout={handleLogout}
+              />
+            </>
+          ) : (
+            <NavbarButton onClick={siginRoute}>
+              <LogIn className="h-4 w-4" />
+              Sign In
+            </NavbarButton>
+          )}
+        </div>
+      </NavBody>
+
+      {/* Mobile Navigation */}
+      <MobileNav>
+        <MobileNavHeader>
           <NavbarLogo />
-          <NavItems
-            items={navItems}
-            className="text-[#100e06]/80 hover:text-[#d2b53b]"
+          <MobileNavToggle
+            isOpen={isMobileMenuOpen}
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           />
-          <div className="flex items-center gap-4">
+        </MobileNavHeader>
+
+        <MobileNavMenu
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+        >
+          {navItems.map((item) => {
+            const active = isActivePath(pathname, item.link);
+            return (
+              <Link
+                key={item.link}
+                href={item.link}
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center justify-between rounded-xl px-4 py-3 text-[15px] transition-colors ${
+                  active
+                    ? "bg-[#d2b53b]/15 font-semibold text-[#100e06]"
+                    : "font-medium text-[#100e06]/70 hover:bg-[#d2b53b]/10 hover:text-[#100e06]"
+                }`}
+              >
+                {item.name}
+                {active && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#d2b53b]" />
+                )}
+              </Link>
+            );
+          })}
+
+          <div
+            className={`flex flex-col gap-2 ${
+              navItems.length > 0
+                ? "mt-2 border-t border-[#ebd98d]/40 pt-3"
+                : ""
+            }`}
+          >
             {user ? (
               <>
-                <NotificationBell />
+                <div className="flex items-center gap-3 rounded-2xl border border-[#ebd98d]/40 bg-white/60 p-3">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage
+                      src={getUserDisplay(user).image}
+                      alt={getUserDisplay(user).name}
+                      className="object-cover"
+                    />
+                    <AvatarFallback className="bg-gradient-to-br from-[#d2b53b] to-[#ebd060] font-bold uppercase text-white">
+                      {getUserDisplay(user).name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#100e06]">
+                      {getUserDisplay(user).name}
+                    </p>
+                    <p className="truncate text-xs text-[#100e06]/55">
+                      {getUserDisplay(user).email}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-sm font-medium text-[#100e06]/60">
+                    Notifications
+                  </span>
+                  <NotificationBell align="right" />
+                </div>
                 <NavbarButton
-                  onClick={profileRoute}
-                  className="bg-[#d2b53b] hover:bg-[#d2b53b]/90 text-white border-none font-medium"
+                  onClick={() => {
+                    profileRoute();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full"
                 >
+                  <User className="h-4 w-4" />
                   Profile
                 </NavbarButton>
                 <NavbarButton
-                  onClick={handleLogout}
-                  className="bg-[#d2b53b] hover:bg-[#d2b53b]/90 text-white border-none"
+                  variant="secondary"
+                  onClick={() => {
+                    handleLogout();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full"
                 >
+                  <LogOut className="h-4 w-4" />
                   Logout
                 </NavbarButton>
               </>
             ) : (
               <NavbarButton
-                onClick={siginRoute}
-                className="bg-[#d2b53b] hover:bg-[#d2b53b]/90 text-white border-none"
+                onClick={() => {
+                  siginRoute();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full"
               >
+                <LogIn className="h-4 w-4" />
                 Sign In
               </NavbarButton>
             )}
           </div>
-        </NavBody>
-
-        {/* Mobile Navigation */}
-        <MobileNav>
-          <MobileNavHeader className="border-b border-[#ebd98d]/30">
-            <NavbarLogo />
-            <MobileNavToggle
-              isOpen={isMobileMenuOpen}
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            />
-          </MobileNavHeader>
-
-          <MobileNavMenu
-            isOpen={isMobileMenuOpen}
-            onClose={() => setIsMobileMenuOpen(false)}
-            className="bg-white/95 backdrop-blur-sm border-[#ebd98d]/30"
-          >
-            {navItems.map((item, idx) => (
-              <Link
-                key={`mobile-link-${idx}`}
-                href={item.link}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="relative text-[#100e06] hover:text-[#d2b53b] transition-colors"
-              >
-                <span className="block">{item.name}</span>
-              </Link>
-            ))}
-
-            <div className="flex w-full flex-col gap-4 mt-4">
-              {user ? (
-                <>
-                  <NotificationBell />
-                  <NavbarButton
-                    onClick={()=>{
-                      profileRoute();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="bg-[#d2b53b] hover:bg-[#d2b53b]/90 text-white border-none font-medium"
-                  >
-                    Profile
-                  </NavbarButton>
-                  <NavbarButton
-                    onClick={() => {
-                      handleLogout();
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="w-full bg-[#d2b53b] hover:bg-[#d2b53b]/90 text-white border-none"
-                  >
-                    Logout
-                  </NavbarButton>
-                </>
-              ) : (
-                <NavbarButton
-                  onClick={() => {
-                    siginRoute();
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="w-full bg-[#d2b53b] hover:bg-[#d2b53b]/90 text-white border-none"
-                >
-                  Sign In
-                </NavbarButton>
-              )}
-            </div>
-          </MobileNavMenu>
-        </MobileNav>
-      </Navbar>
-    </div>
+        </MobileNavMenu>
+      </MobileNav>
+    </Navbar>
   );
 }

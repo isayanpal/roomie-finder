@@ -1,71 +1,93 @@
 import AuthForm from "@/components/custom/AuthForm";
-import { ArrowLeft } from "lucide-react";
+import PageShell from "@/components/layout/page-shell";
+import { features } from "@/constants/constants";
+import { ArrowLeft, Home } from "lucide-react";
 import Link from "next/link";
 
 export default function Auth() {
   return (
-    <div className="min-h-screen bg-[#fbf9f1] flex flex-col lg:flex-row relative overflow-hidden w-screen left-[calc(-50vw+50%)]">
-      {/* Abstract Background Shapes - Animated and Responsive */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50vh] h-[50vh] bg-[#ebd98d]/20 rounded-full blur-[100px] animate-pulse" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40vh] h-[40vh] bg-[#d2b53b]/10 rounded-full blur-[80px]" />
-
-      {/* Left Panel - Visual/Brand Area (Hidden on mobile/small screens for cleaner auth focus) */}
-      <div className="hidden lg:flex w-1/2 items-center justify-center p-12 relative z-10">
-        <div className="max-w-lg">
-          <h1 className="text-5xl font-bold text-[#100e06] leading-tight mb-6">
-            Find your perfect <span className="text-[#d2b53b]">roomie</span>{" "}
+    <PageShell
+      width="max-w-6xl"
+      className="flex min-h-[calc(100vh-72px)] items-center py-10"
+    >
+      <div className="grid w-full items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        {/* Brand panel - hidden on small screens to keep the sign-in focused */}
+        <div className="hidden lg:block">
+          <span className="mb-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#bfa32a]">
+            <span className="h-px w-6 bg-[#d2b53b]/60" />
+            Roomie Finder
+          </span>
+          <h1 className="mb-6 text-5xl font-bold leading-[1.08] tracking-tight text-[#100e06] xl:text-6xl">
+            Find your perfect{" "}
+            <span className="bg-gradient-to-r from-[#d2b53b] to-[#ebd060] bg-clip-text text-transparent">
+              roomie
+            </span>{" "}
             today.
           </h1>
-          <p className="text-lg text-[#100e06]/70 leading-relaxed">
+          <p className="mb-10 max-w-md text-lg leading-relaxed text-[#100e06]/65">
             Join our community of verified roommates. Connect, chat, and find a
             place called home with people you trust.
           </p>
-        </div>
-      </div>
 
-      {/* Right Panel - Auth Form Area */}
-      <div className="w-full lg:w-1/2 flex flex-col items-center justify-center p-6 sm:p-12 relative z-10 bg-white/30 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none h-screen sm:h-auto lg:h-screen">
-        <div className="w-full max-w-sm mx-auto">
-          {/* Back Button */}
+          <ul className="space-y-4">
+            {features.map(({ icon: Icon, title }) => (
+              <li key={title} className="flex items-center gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ebd060] to-[#d2b53b] shadow-[0_8px_20px_-8px_rgba(210,181,59,0.9)]">
+                  <Icon className="h-5 w-5 text-white" />
+                </span>
+                <span className="font-medium text-[#100e06]/80">{title}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Auth card */}
+        <div className="mx-auto w-full max-w-md">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-[#100e06]/60 hover:text-[#d2b53b] transition-colors mb-8 group font-medium text-sm"
+            className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#100e06]/60 transition-colors hover:text-[#100e06]"
           >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             Back to Home
           </Link>
 
-          <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-8 sm:p-10 shadow-xl border border-white/50 ring-1 ring-[#ebd98d]/20 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#ebd98d] via-[#d2b53b] to-[#ebd98d]" />
+          <div className="relative overflow-hidden rounded-[2rem] border border-[#ebd98d]/40 bg-white/70 p-8 shadow-[0_40px_100px_-50px_rgba(16,14,6,0.35)] backdrop-blur-xl sm:p-10">
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#ebd98d] via-[#d2b53b] to-[#ebd98d]" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#ebd98d]/40 blur-3xl" />
 
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-[#100e06] mb-2 tracking-tight">
-                Welcome Back
-              </h2>
-              <p className="text-[#100e06]/60 text-sm">
-                Sign in to continue your search
-              </p>
-            </div>
+            <div className="relative">
+              <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ebd060] to-[#d2b53b] shadow-[0_12px_28px_-10px_rgba(210,181,59,0.9)]">
+                <Home className="h-7 w-7 text-white" />
+              </div>
 
-            <AuthForm />
+              <div className="mb-8 text-center">
+                <h2 className="mb-2 text-2xl font-bold tracking-tight text-[#100e06]">
+                  Welcome Back
+                </h2>
+                <p className="text-sm text-[#100e06]/60">
+                  Sign in to continue your search
+                </p>
+              </div>
 
-            <div className="mt-8 pt-6 border-t border-[#100e06]/5">
-              <p className="text-center text-xs text-[#100e06]/40 leading-relaxed">
-                By continuing, you simply agree to our{" "}
-                <br className="hidden sm:block" />
-                <span className="font-medium underline cursor-pointer hover:text-[#d2b53b] transition-colors">
-                  Terms of Service
-                </span>{" "}
-                and{" "}
-                <span className="font-medium underline cursor-pointer hover:text-[#d2b53b] transition-colors">
-                  Privacy Policy
-                </span>
-                .
-              </p>
+              <AuthForm />
+
+              <div className="mt-8 border-t border-[#100e06]/[0.07] pt-6">
+                <p className="text-center text-xs leading-relaxed text-[#100e06]/45">
+                  By continuing, you agree to our{" "}
+                  <span className="cursor-pointer font-medium underline underline-offset-2 transition-colors hover:text-[#bfa32a]">
+                    Terms of Service
+                  </span>{" "}
+                  and{" "}
+                  <span className="cursor-pointer font-medium underline underline-offset-2 transition-colors hover:text-[#bfa32a]">
+                    Privacy Policy
+                  </span>
+                  .
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -1,115 +1,120 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { createClient } from "@/utils/supabase/client";
 import { motion } from "framer-motion";
-import { Search, Zap } from "lucide-react";
+import { Check, Search, Zap } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import HeroPreview from "./hero-preview";
 
-export default function AnimatedHero() {
-  const [loggedInUser, setLoggedInUser] = useState<any | null>(null);
+const highlights = ["Smart matching", "Realtime chat", "Preference first"];
 
-  useEffect(() => {
-    const getUser = async () => {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      setLoggedInUser(user);
-    };
-    getUser();
-  }, []);
+interface AnimatedHeroProps {
+  ctaHref: string;
+}
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2,
-      },
-    },
-  };
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { delayChildren: 0.15, staggerChildren: 0.12 },
+  },
+};
 
-  const itemVariants = {
-    hidden: { y: 30, opacity: 0, filter: "blur(10px)" },
-    visible: {
-      y: 0,
-      opacity: 1,
-      filter: "blur(0px)",
-      transition: {
-        duration: 0.8,
-        ease: "easeOut",
-      },
-    },
-  };
+const itemVariants = {
+  hidden: { y: 24, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
+  },
+};
 
+export default function AnimatedHero({ ctaHref }: AnimatedHeroProps) {
   return (
-    <motion.div
-      className="text-center mb-32 cursor-default relative z-10"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.div variants={itemVariants} className="mb-10">
-        <motion.div
-          className="inline-flex items-center gap-2 px-6 py-2 rounded-full text-sm font-medium mb-8 text-[#100e06]"
-          whileHover={{ scale: 1.05 }}
-          transition={{ type: "spring", stiffness: 300 }}
-        >
-          <Search className="w-5 h-5 text-[#d2b53b]" />
-          <span className="tracking-wide uppercase text-xs font-bold text-[#d2b53b]">
-            Find Your Perfect Roommate
+    <section className="grid items-center gap-16 pb-24 pt-16 md:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pb-32">
+      <motion.div
+        className="text-center lg:text-left"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={itemVariants}>
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ebd98d]/60 bg-white/60 px-4 py-2 shadow-sm backdrop-blur-sm">
+            <Search className="h-4 w-4 text-[#d2b53b]" />
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#bfa32a]">
+              Find Your Perfect Roommate
+            </span>
           </span>
         </motion.div>
 
         <motion.h1
-          className="text-7xl md:text-9xl font-bold mb-8 leading-tight tracking-tighter"
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          variants={itemVariants}
+          className="mt-8 text-6xl font-bold leading-[1.02] tracking-tighter text-[#100e06] sm:text-7xl xl:text-8xl"
         >
           Roomie <br />
-          <motion.span
-            className="text-transparent bg-clip-text bg-gradient-to-r from-[#d2b53b] to-[#ebd060] inline-block"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.6, ease: "easeOut" }}
-          >
+          <span className="bg-gradient-to-r from-[#d2b53b] to-[#ebd060] bg-clip-text text-transparent">
             Finder
-          </motion.span>
+          </span>
         </motion.h1>
 
         <motion.p
-          className="text-xl md:text-2xl text-[#100e06]/60 max-w-2xl mx-auto mb-10 leading-relaxed font-light"
           variants={itemVariants}
+          className="mx-auto mt-8 max-w-xl text-lg font-light leading-relaxed text-[#100e06]/60 sm:text-xl lg:mx-0"
         >
           Connect with like-minded people and find your ideal living situation
           with ease and confidence.
         </motion.p>
+
+        <motion.div
+          variants={itemVariants}
+          className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start"
+        >
+          <Button
+            asChild
+            size="lg"
+            className="h-14 rounded-full bg-[#d2b53b] px-9 text-base font-semibold text-white [text-shadow:0_1px_2px_rgba(16,14,6,0.25)] shadow-[0_12px_36px_-10px_rgba(210,181,59,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#c4a934] hover:shadow-[0_16px_40px_-10px_rgba(210,181,59,0.8)] active:translate-y-0"
+          >
+            <Link href={ctaHref}>
+              Get Started
+              <Zap className="ml-1 !size-5 fill-current" />
+            </Link>
+          </Button>
+
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="h-14 rounded-full border-[#100e06]/15 bg-white/50 px-8 text-base font-medium text-[#100e06] shadow-none backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d2b53b]/60 hover:bg-white/80 hover:text-[#100e06] active:translate-y-0"
+          >
+            <a href="#how-it-works">See how it works</a>
+          </Button>
+        </motion.div>
+
+        <motion.ul
+          variants={itemVariants}
+          className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start"
+        >
+          {highlights.map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-2 text-sm font-medium text-[#100e06]/65"
+            >
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d2b53b]/20">
+                <Check className="h-3 w-3 text-[#bfa32a]" strokeWidth={3} />
+              </span>
+              {item}
+            </li>
+          ))}
+        </motion.ul>
       </motion.div>
 
       <motion.div
-        variants={itemVariants}
-        className="flex flex-col sm:flex-row gap-6 justify-center items-center"
+        initial={{ opacity: 0, y: 40, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.9, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
       >
-        <Link href={loggedInUser ? "/preferences" : "/auth"}>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 300 }}
-          >
-            <Button
-              size="lg"
-              className="bg-[#d2b53b] hover:bg-[#c4a934] text-white px-10 py-7 text-xl font-semibold rounded-full shadow-[0_10px_40px_-10px_rgba(210,181,59,0.5)] transition-all duration-300"
-            >
-              Get Started
-              <Zap className="ml-2 w-5 h-5 fill-current" />
-            </Button>
-          </motion.div>
-        </Link>
+        <HeroPreview />
       </motion.div>
-    </motion.div>
+    </section>
   );
 }

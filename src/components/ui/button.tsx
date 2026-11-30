@@ -19,12 +19,19 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        gold:
+          "bg-[#d2b53b] text-white [text-shadow:0_1px_2px_rgba(16,14,6,0.25)] font-semibold shadow-[0_10px_28px_-10px_rgba(210,181,59,0.9)] hover:bg-[#c4a934] hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-[#d2b53b]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fbf9f1] transition-all duration-200",
+        dark:
+          "bg-[#100e06] text-[#fbf9f1] font-semibold shadow-[0_10px_28px_-12px_rgba(16,14,6,0.6)] hover:bg-[#2a2a2a] hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-2 focus-visible:ring-[#d2b53b]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fbf9f1] transition-all duration-200",
+        soft:
+          "border border-[#100e06]/10 bg-white/60 text-[#100e06]/80 font-medium backdrop-blur-sm hover:border-[#d2b53b]/50 hover:bg-white hover:text-[#100e06] focus-visible:ring-2 focus-visible:ring-[#d2b53b]/60 transition-all duration-200",
       },
       size: {
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
+        xl: "h-12 rounded-full px-7 text-base",
       },
     },
     defaultVariants: {

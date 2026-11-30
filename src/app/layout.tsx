@@ -36,11 +36,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} bg-[#fbf9f1] antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} flex min-h-screen flex-col overflow-x-clip bg-[#fbf9f1] antialiased`}
       >
         <Navbar />
         <Toaster />
-        <main className="max-w-7xl mx-auto">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1">{children}</main>
         <Footer/>
         <Analytics />
       </body>

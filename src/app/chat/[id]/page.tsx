@@ -2,14 +2,14 @@
 
 import type React from "react";
 
-import { Button } from "@/components/ui/button";
+import PageShell from "@/components/layout/page-shell";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { createClient } from "@/utils/supabase/client";
-import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Send } from "lucide-react";
+import { ArrowLeft, Loader2, MessageCircle, Send } from "lucide-react";
 
 const supabase = createClient();
 
@@ -128,129 +128,129 @@ export default function ChatRoom() {
       setIsSending(false);
     }
   };
-  return (
-    <div className="bg-[#fbf9f1] flex items-center justify-center p-4">
-      {/* Background decorative elements */}
-      <div className="absolute top-20 left-10 w-32 h-32 bg-[#ebd98d]/20 rounded-full blur-2xl" />
-      <div className="absolute bottom-20 right-10 w-40 h-40 bg-[#ebd060]/15 rounded-full blur-2xl" />
-      <div className="absolute top-1/2 right-1/4 w-24 h-24 bg-[#d2b53b]/10 rounded-full blur-xl" />
 
+  return (
+    <PageShell width="max-w-3xl" className="py-6 md:py-8">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.3 }}
-        className="w-full max-w-2xl h-[80vh] bg-white/60 backdrop-blur-sm rounded-3xl shadow-lg flex flex-col overflow-hidden border border-[#ebd98d]/30"
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="flex h-[calc(100vh-220px)] min-h-[480px] flex-col overflow-hidden rounded-[2rem] border border-[#ebd98d]/40 bg-white/60 shadow-[0_40px_100px_-50px_rgba(16,14,6,0.35)] backdrop-blur-xl"
       >
-        <motion.div
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white/80 border-b border-[#ebd98d]/30 shadow-sm p-4 flex items-center justify-between"
-        >
-          <Link href="/chat/history" className="inline-flex items-center">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="mr-2 text-[#100e06]/70 hover:text-[#100e06] hover:bg-[#ebd98d]/10"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-            <span className="font-medium text-[#100e06] text-[12px]">
-              Back to Chats
+        {/* Header */}
+        <div className="flex items-center justify-between gap-4 border-b border-[#ebd98d]/30 bg-white/70 px-4 py-3 sm:px-5">
+          <Link
+            href="/chat/history"
+            className="group inline-flex items-center gap-2 rounded-full py-1 pr-3 text-sm font-medium text-[#100e06]/70 transition-colors hover:text-[#100e06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d2b53b]/60"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d2b53b]/15 text-[#8a7420] transition-colors group-hover:bg-[#d2b53b] group-hover:text-white">
+              <ArrowLeft className="h-4 w-4" />
             </span>
+            <span className="hidden sm:inline">Back to Chats</span>
           </Link>
 
           {otherUser && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <div className="text-right">
-                <p className="font-medium text-[#100e06] text-[12px]">
+                <p className="text-sm font-semibold leading-tight text-[#100e06]">
                   {otherUser.name}
                 </p>
+                <p className="text-xs text-[#100e06]/50">Roommate match</p>
               </div>
-              <div className="relative">
-                <Image
-                  src={otherUser.image}
-                  alt={otherUser.name}
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-white"
-                />
+              <div className="rounded-full bg-gradient-to-tr from-[#d2b53b] to-[#ebd060] p-0.5">
+                <Avatar className="h-10 w-10 border-2 border-white">
+                  <AvatarImage
+                    src={otherUser.image || undefined}
+                    alt={otherUser.name}
+                    className="object-cover"
+                  />
+                  <AvatarFallback className="bg-gradient-to-br from-[#d2b53b] to-[#ebd060] font-bold text-white">
+                    {otherUser.name?.[0] || "U"}
+                  </AvatarFallback>
+                </Avatar>
               </div>
             </div>
           )}
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="flex-1 overflow-y-auto p-4 bg-[#fbf9f1]/50"
-        >
+        {/* Messages */}
+        <div className="flex-1 space-y-2 overflow-y-auto bg-[#fbf9f1]/50 p-4 sm:p-6">
+          {msgs.length === 0 && (
+            <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d2b53b]/15 text-[#bfa32a]">
+                <MessageCircle className="h-6 w-6" />
+              </span>
+              <p className="text-sm font-medium text-[#100e06]/55">
+                {otherUser
+                  ? `Say hi to ${otherUser.name} to start the conversation`
+                  : "No messages yet"}
+              </p>
+            </div>
+          )}
+
           <AnimatePresence initial={false}>
-            {msgs.map((m, index) => (
+            {msgs.map((m, index) => {
+              const mine = m.senderId === me;
+              return (
                 <motion.div
                   key={m.id}
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{
-                    duration: 0.3,
-                    delay: index * 0.05 > 0.5 ? 0.5 : index * 0.05,
+                    duration: 0.25,
+                    delay: Math.min(index * 0.03, 0.4),
                   }}
-                  className={`flex mb-3 ${
-                    m.senderId === me ? "justify-end" : "justify-start"
-                  }`}
+                  className={`flex ${mine ? "justify-end" : "justify-start"}`}
                 >
-                  <motion.div
-                    whileHover={{ scale: 1.02 }}
-                    className={`max-w-xs px-4 py-3 rounded-2xl shadow-sm ${
-                      m.senderId === me
-                        ? "bg-[#d2b53b] text-white rounded-br-none"
-                        : "bg-white/80 text-[#100e06] rounded-bl-none border border-[#ebd98d]/30"
+                  <div
+                    className={`max-w-[80%] whitespace-pre-wrap break-words px-4 py-2.5 text-[15px] leading-relaxed shadow-sm sm:max-w-[70%] ${
+                      mine
+                        ? "rounded-2xl rounded-br-md bg-[#d2b53b] text-white"
+                        : "rounded-2xl rounded-bl-md border border-[#ebd98d]/40 bg-white text-[#100e06]"
                     }`}
                   >
                     {m.content}
-                  </motion.div>
+                  </div>
                 </motion.div>
-              ))}
+              );
+            })}
           </AnimatePresence>
           <div ref={bottomRef} />
-        </motion.div>
+        </div>
 
-        <motion.form
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
+        {/* Composer */}
+        <form
           onSubmit={send}
-          className="border-t border-[#ebd98d]/30 p-2 sm:p-3 flex items-center bg-white/80 w-full"
+          className="flex items-center gap-2 border-t border-[#ebd98d]/30 bg-white/70 p-3 sm:p-4"
         >
           <input
-            className="flex-1 px-3 py-2 sm:py-3 border border-[#ebd98d]/50 rounded-full bg-white/50 
-               focus:outline-none focus:ring-2 focus:ring-[#d2b53b] focus:border-transparent 
-               text-sm sm:text-base"
+            className="h-12 flex-1 rounded-full border border-[#100e06]/10 bg-white px-5 text-sm text-[#100e06] shadow-sm transition-all placeholder:text-[#100e06]/35 focus:border-[#d2b53b]/60 focus:outline-none focus:ring-4 focus:ring-[#d2b53b]/15 disabled:opacity-60 sm:text-base"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type a message…"
+            aria-label="Message"
             disabled={isSending}
           />
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             type="submit"
+            aria-label="Send message"
             disabled={isSending || !input.trim()}
-            className={`ml-2 p-2 sm:p-3 rounded-full transition-all duration-200 ${
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d2b53b]/60 focus-visible:ring-offset-2 ${
               input.trim()
-                ? "bg-[#d2b53b] text-white"
-                : "bg-[#ebd98d]/30 text-[#100e06]/50"
-            } flex items-center justify-center`}
+                ? "bg-[#d2b53b] text-white shadow-[0_8px_20px_-8px_rgba(210,181,59,0.9)]"
+                : "bg-[#d2b53b]/20 text-[#100e06]/40"
+            }`}
           >
             {isSending ? (
-              <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
-              <Send className="h-4 w-4 sm:h-5 sm:w-5" />
+              <Send className="h-5 w-5" />
             )}
           </motion.button>
-        </motion.form>
+        </form>
       </motion.div>
-    </div>
+    </PageShell>
   );
 }
