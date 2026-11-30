@@ -29,6 +29,7 @@ export interface FeatureCardProps {
   icon: LucideIcon
   title: string
   description: string
+  index: number
 }
 
 export interface ProfileData {

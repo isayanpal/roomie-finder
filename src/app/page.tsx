@@ -2,12 +2,13 @@
 
 import AnimatedHero from "@/components/landingpage/animated-hero";
 import FeatureCard from "@/components/landingpage/feature-card";
-import FloatingElements from "@/components/landingpage/floating-elements";
 import HowItWorks from "@/components/landingpage/how-it-works";
+import SectionHeading from "@/components/landingpage/section-heading";
 import { Button } from "@/components/ui/button";
 import { features } from "@/constants/constants";
 import { createClient } from "@/utils/supabase/client";
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -25,87 +26,93 @@ export default function Home() {
     getUser();
   }, []);
 
+  const ctaHref = loggedInUser ? "/preferences" : "/auth";
+
   return (
-    <div className="min-h-screen text-[#100e06] overflow-hidden relative w-screen left-[calc(-50vw+50%)]">
-      {/* Background Gradients */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-[#ebd98d] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-0 -right-4 w-96 h-96 bg-[#d2b53b] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-32 left-20 w-96 h-96 bg-[#ebd060] rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+    // -mt/pt 72px = sticky navbar height (pt-4 + h-14), so the background runs behind it
+    <div className="relative left-[calc(-50vw+50%)] -mt-[72px] min-h-screen w-screen overflow-hidden pt-[72px] text-[#100e06]">
+      {/* Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#100e06_1px,transparent_1px),linear-gradient(to_bottom,#100e06_1px,transparent_1px)] bg-[size:56px_56px] opacity-[0.035] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,black,transparent)]" />
+        <div className="animate-blob absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#ebd98d] opacity-30 mix-blend-multiply blur-3xl motion-reduce:animate-none" />
+        <div className="animate-blob animation-delay-2000 absolute -right-4 top-0 h-96 w-96 rounded-full bg-[#d2b53b] opacity-20 mix-blend-multiply blur-3xl motion-reduce:animate-none" />
+        <div className="animate-blob animation-delay-4000 absolute -bottom-32 left-20 h-96 w-96 rounded-full bg-[#ebd060] opacity-20 mix-blend-multiply blur-3xl motion-reduce:animate-none" />
       </div>
 
-      <div className="container mx-auto px-6 py-12 relative z-10">
-        {/* Hero Section */}
-        <AnimatedHero />
+      <div className="relative z-10 mx-auto max-w-6xl px-6">
+        <AnimatedHero ctaHref={ctaHref} />
 
-        {/* Features Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="my-32"
-        >
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">
-              Why Choose Roomie Finder?
-            </h2>
-            <p className="text-lg text-[#100e06]/60 max-w-2xl mx-auto">
-              We've reimagined the roommate hunting experience to be safe,
-              simple, and effective.
-            </p>
-          </div>
+        {/* Features */}
+        <section className="py-20 md:py-28">
+          <SectionHeading
+            eyebrow="Features"
+            title="Why Choose Roomie Finder?"
+            description="We've reimagined the roommate hunting experience to be safe, simple, and effective."
+          />
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+          <div className="grid gap-6 md:grid-cols-3 lg:gap-8">
             {features.map((feature, index) => (
               <FeatureCard
-                key={index}
+                key={feature.title}
+                index={index}
                 icon={feature.icon}
                 title={feature.title}
                 description={feature.description}
               />
             ))}
           </div>
-        </motion.div>
+        </section>
 
-        {/* How It Works Section */}
-        <div className="my-32">
+        {/* How it works */}
+        <section className="py-10 md:py-16">
           <HowItWorks />
-        </div>
+        </section>
 
-        {/* CTA Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center py-32 max-w-5xl mx-auto relative"
-        >
-          {/* Decorative background element for CTA */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-r from-[#ebd98d]/10 via-[#d2b53b]/5 to-[#ebd98d]/10 rounded-full blur-3xl -z-10 opacity-60"></div>
-
-          <h2 className="text-5xl md:text-7xl font-bold mb-8 tracking-tighter leading-none text-[#100e06]">
-            Ready to find your <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#d2b53b] to-[#bfa32a]">
-              perfect match?
-            </span>
-          </h2>
-          <p className="text-xl md:text-2xl text-[#100e06]/60 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
-            Join thousands of happy users who found their ideal living situation
-            through Roomie Finder.
-          </p>
-          <Link href={loggedInUser ? "/preferences" : "/auth"}>
-            <Button
-              size="lg"
-              className="bg-[#100e06] hover:bg-[#2a2a2a] text-white px-12 py-8 text-xl font-bold rounded-full shadow-2xl transition-all duration-300 transform hover:-translate-y-1 hover:shadow-[#d2b53b]/20"
+        {/* CTA */}
+        <section className="py-20 md:py-28">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="relative overflow-hidden rounded-[2.5rem] bg-[#100e06] px-6 py-20 text-center shadow-[0_50px_100px_-40px_rgba(16,14,6,0.6)] md:px-16 md:py-28"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
             >
-              Get Started Now
-            </Button>
-          </Link>
-        </motion.div>
+              <div className="absolute inset-0 bg-[linear-gradient(to_right,#ebd98d_1px,transparent_1px),linear-gradient(to_bottom,#ebd98d_1px,transparent_1px)] bg-[size:48px_48px] opacity-[0.06] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+              <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#d2b53b]/30 blur-3xl" />
+              <div className="absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-[#ebd060]/20 blur-3xl" />
+            </div>
 
-        {/* Floating Elements */}
-        <FloatingElements />
+            <div className="relative">
+              <h2 className="mb-6 text-4xl font-bold leading-[1.05] tracking-tighter text-white sm:text-5xl md:text-6xl">
+                Ready to find your <br />
+                <span className="bg-gradient-to-r from-[#ebd060] to-[#d2b53b] bg-clip-text text-transparent">
+                  perfect match?
+                </span>
+              </h2>
+              <p className="mx-auto mb-10 max-w-xl text-lg font-light leading-relaxed text-white/65 md:text-xl">
+                Join thousands of happy users who found their ideal living
+                situation through Roomie Finder.
+              </p>
+              <Button
+                asChild
+                size="lg"
+                className="group h-14 rounded-full bg-[#d2b53b] px-10 text-base font-semibold text-white [text-shadow:0_1px_2px_rgba(16,14,6,0.25)] shadow-[0_12px_40px_-10px_rgba(210,181,59,0.7)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ebd060] active:translate-y-0"
+              >
+                <Link href={ctaHref}>
+                  Get Started Now
+                  <ArrowRight className="ml-1 !size-5 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              </Button>
+            </div>
+          </motion.div>
+        </section>
       </div>
     </div>
   );

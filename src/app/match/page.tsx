@@ -2,20 +2,22 @@
 
 import { MatchCard } from "@/components/custom/MatchCard";
 import { NumberTicker } from "@/components/magicui/number-ticker";
+import PageHeader from "@/components/layout/page-header";
+import PageShell from "@/components/layout/page-shell";
+import StateCard from "@/components/layout/state-card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { createClient } from "@/utils/supabase/client";
 
 const supabase = createClient();
 
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
-  Heart,
   RefreshCw,
   Settings,
-  Sparkles,
   TrendingUp,
+  Unplug,
   Users,
   Zap,
 } from "lucide-react";
@@ -170,323 +172,283 @@ export default function MatchPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbf9f1] relative font-sans selection:bg-[#d2b53b]/30">
-      {/* Background Ambience - More subtle and layered */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-[#ebd98d]/10 rounded-full blur-[120px] mix-blend-multiply" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[600px] h-[600px] bg-[#d2b53b]/5 rounded-full blur-[150px] mix-blend-multiply" />
-        <div className="absolute top-[40%] right-[20%] w-[300px] h-[300px] bg-[#ebd060]/10 rounded-full blur-[100px]" />
-      </div>
+    <PageShell>
+      <PageHeader
+        backHref="/"
+        eyebrow="Matches"
+        title="Discover"
+        accent="Matches"
+        description="Find your perfect roommate harmony"
+      />
 
-      <div className="container mx-auto px-4 md:px-6 py-8 relative z-10">
-        {/* Navbar / Header Area */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-12 flex flex-col md:flex-row justify-between items-center gap-6"
-        >
-          <div className="flex items-center gap-4 w-full md:w-auto">
-            <Link href="/">
-              <Button
-                variant="ghost"
-                className="group p-0 hover:bg-transparent text-[#100e06]/60 hover:text-[#100e06] transition-all flex items-center gap-2"
-              >
-                <div className="w-10 h-10 rounded-full bg-white/50 border border-[#d2b53b]/20 flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
-                  <ArrowLeft className="w-5 h-5" />
-                </div>
-                <span className="font-medium text-lg">Back</span>
-              </Button>
-            </Link>
-          </div>
-
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-bold text-[#100e06] tracking-tight mb-2">
-              Discover{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#d2b53b] to-[#bfa335]">
-                Matches
-              </span>
-            </h1>
-            <p className="text-[#100e06]/60 font-medium">
-              Find your perfect roommate harmony
-            </p>
-          </div>
-        </motion.div>
-
+      <AnimatePresence mode="wait">
         {/* Loading State */}
-        <AnimatePresence mode="wait">
-          {loading && (
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="flex flex-col items-center justify-center py-24 min-h-[50vh]"
-            >
-              <div className="relative">
-                <div className="absolute inset-0 bg-[#d2b53b]/20 blur-xl rounded-full animate-pulse" />
-                <div className="w-20 h-20 bg-gradient-to-br from-[#d2b53b] to-[#ebd060] rounded-3xl flex items-center justify-center shadow-xl relative z-10 animate-spin-slow">
-                  <Sparkles className="w-10 h-10 text-white" />
-                </div>
-              </div>
-              <h3 className="text-2xl font-bold text-[#100e06] mt-8 mb-2">
+        {loading && (
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="status"
+            aria-label="Analyzing compatibility scores"
+          >
+            <div className="mb-8 text-center">
+              <h2 className="text-xl font-bold text-[#100e06]">
                 Curating Connections
-              </h3>
-              <p className="text-[#100e06]/60 animate-pulse">
+              </h2>
+              <p className="mt-1 animate-pulse text-[#100e06]/60">
                 Analyzing compatibility scores...
               </p>
-            </motion.div>
-          )}
-
-          {/* Error State */}
-          {!loading && error && (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex flex-col items-center justify-center py-24"
-            >
-              <div className="bg-white/80 backdrop-blur-md rounded-[2rem] p-10 shadow-2xl border border-red-100 max-w-lg w-full text-center hover:scale-[1.01] transition-transform duration-300">
-                <div className="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
-                  <Heart className="w-10 h-10 text-red-500 fill-current" />
-                </div>
-                <h3 className="text-2xl font-bold text-[#100e06] mb-3">
-                  Connection Interrupted
-                </h3>
-                <p className="text-[#100e06]/70 mb-8 leading-relaxed">
-                  {error}
-                </p>
-                <Button
-                  onClick={handleRetry}
-                  className="bg-[#100e06] hover:bg-[#2a271d] text-white rounded-xl px-8 py-6 text-lg shadow-lg hover:shadow-xl transition-all"
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="overflow-hidden rounded-[2rem] border border-[#ebd98d]/40 bg-white/60"
                 >
-                  <RefreshCw className="w-5 h-5 mr-3" />
-                  Try Again
+                  <Skeleton className="h-24 rounded-none" />
+                  <div className="-mt-12 px-6">
+                    <Skeleton className="h-[88px] w-[88px] rounded-full border-4 border-white" />
+                  </div>
+                  <div className="space-y-3 p-6">
+                    <Skeleton className="h-6 w-2/3" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <div className="flex gap-2 pt-2">
+                      <Skeleton className="h-7 w-24 rounded-full" />
+                      <Skeleton className="h-7 w-20 rounded-full" />
+                    </div>
+                    <Skeleton className="mt-4 h-12 w-full rounded-full" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Error State */}
+        {!loading && error && (
+          <motion.div key="error" exit={{ opacity: 0 }}>
+            <StateCard
+              tone="error"
+              icon={Unplug}
+              title="Connection Interrupted"
+              description={error}
+            >
+              <Button
+                onClick={handleRetry}
+                variant="dark"
+                size="xl"
+                className="w-full"
+              >
+                <RefreshCw className="h-5 w-5" />
+                Try Again
+              </Button>
+            </StateCard>
+          </motion.div>
+        )}
+
+        {/* No Matches State */}
+        {!loading && !error && matches.length === 0 && (
+          <motion.div key="no-matches" exit={{ opacity: 0 }}>
+            <StateCard
+              icon={Users}
+              title="Quiet on this front"
+              description="We couldn't find exact matches for your current preferences. Tweaking your criteria often reveals hidden gems!"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild variant="gold" size="xl" className="flex-1">
+                  <Link href="/preferences">
+                    <Settings className="h-4 w-4" />
+                    Update Preferences
+                  </Link>
+                </Button>
+                <Button
+                  variant="soft"
+                  size="xl"
+                  onClick={handleRetry}
+                  className="flex-1"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Refresh
                 </Button>
               </div>
-            </motion.div>
-          )}
+            </StateCard>
+          </motion.div>
+        )}
 
-          {/* No Matches State */}
-          {!loading && !error && matches.length === 0 && (
-            <motion.div
-              key="no-matches"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-center py-24"
-            >
-              <div className="bg-white/60 backdrop-blur-xl rounded-[2.5rem] p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/50 max-w-xl w-full text-center">
-                <div className="w-24 h-24 bg-[#ebd98d]/20 rounded-full flex items-center justify-center mx-auto mb-8 relative">
-                  <div className="absolute inset-0 bg-[#d2b53b]/10 blur-xl rounded-full" />
-                  <Users className="w-10 h-10 text-[#d2b53b]" />
-                </div>
-                <h3 className="text-3xl font-bold text-[#100e06] mb-4">
-                  Quiet on this front
-                </h3>
-                <p className="text-[#100e06]/60 mb-10 text-lg leading-relaxed">
-                  We couldn't find exact matches for your current preferences.
-                  Tweaking your criteria often reveals hidden gems!
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Link href="/preferences">
-                    <Button className="bg-[#d2b53b] hover:bg-[#c4a935] text-white rounded-xl px-8 py-6 text-lg font-medium shadow-lg hover:shadow-[#d2b53b]/30 transition-all w-full sm:w-auto">
-                      <Settings className="w-5 h-5 mr-2" />
-                      Update Preferences
-                    </Button>
-                  </Link>
-                  <Button
-                    variant="outline"
-                    onClick={handleRetry}
-                    className="border-2 border-[#eeeadd] text-[#100e06] hover:bg-[#fbf9f1] rounded-xl px-8 py-6 text-lg font-medium w-full sm:w-auto"
-                  >
-                    <RefreshCw className="w-5 h-5 mr-2" />
-                    Refresh
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Matches Grid & Content */}
-          {!loading && !error && matches.length > 0 && (
-            <motion.div
-              key="content"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              className="space-y-12"
-            >
-              {/* Stats Overview - Sleek Glass Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Stat Card 1 */}
-                <motion.div
-                  variants={itemVariants}
-                  className="group relative overflow-hidden bg-white/40 backdrop-blur-md rounded-3xl p-6 border border-white/60 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
-                >
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#d2b53b]/10 to-transparent rounded-bl-full pointer-events-none" />
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="p-3 bg-white rounded-2xl shadow-sm group-hover:bg-[#d2b53b] group-hover:text-white transition-colors duration-300">
-                      <Users className="w-6 h-6" />
-                    </div>
-                    {totalNumberOfUsers > 0 && (
-                      <span className="flex items-center text-xs font-bold text-[#d2b53b] bg-[#d2b53b]/10 px-2 py-1 rounded-full">
-                        <TrendingUp className="w-3 h-3 mr-1" />+
-                        {Math.round(totalNumberOfUsers * 0.55)}%
-                      </span>
-                    )}
+        {/* Matches Grid & Content */}
+        {!loading && !error && matches.length > 0 && (
+          <motion.div
+            key="content"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-12"
+          >
+            {/* Stats overview */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+              <motion.div
+                variants={itemVariants}
+                className="group relative overflow-hidden rounded-3xl border border-[#ebd98d]/40 bg-white/60 p-6 shadow-[0_20px_50px_-35px_rgba(16,14,6,0.3)] backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-[#d2b53b]/50"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#d2b53b]/15 text-[#8a7420] transition-colors duration-300 group-hover:bg-[#d2b53b] group-hover:text-white">
+                    <Users className="h-6 w-6" />
                   </div>
-                  <div>
-                    <div className="text-4xl font-bold text-[#100e06] mb-1 tracking-tight">
-                      <NumberTicker value={totalNumberOfUsers} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-3xl font-bold tracking-tight text-[#100e06]">
+                        <NumberTicker value={totalNumberOfUsers} />
+                      </span>
+                      {totalNumberOfUsers > 0 && (
+                        <span className="flex items-center rounded-full bg-[#d2b53b]/15 px-2 py-0.5 text-xs font-bold text-[#8a7420]">
+                          <TrendingUp className="mr-1 h-3 w-3" />+
+                          {Math.round(totalNumberOfUsers * 0.55)}%
+                        </span>
+                      )}
                     </div>
-                    <p className="text-[#100e06]/60 font-medium text-sm uppercase tracking-wider">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#100e06]/50">
                       Community Members
                     </p>
                   </div>
-                </motion.div>
+                </div>
+              </motion.div>
 
-                {/* Stat Card 2 */}
-                <motion.div
-                  variants={itemVariants}
-                  className="group relative overflow-hidden bg-white/40 backdrop-blur-md rounded-3xl p-6 border border-white/60 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
-                >
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#ebd060]/10 to-transparent rounded-bl-full pointer-events-none" />
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="p-3 bg-white rounded-2xl shadow-sm group-hover:bg-[#ebd060] group-hover:text-white transition-colors duration-300">
-                      <Zap className="w-6 h-6" />
-                    </div>
-                    <div className="w-2 h-2 rounded-full bg-[#ebd060] animate-pulse shadow-[0_0_10px_#ebd060]" />
+              <motion.div
+                variants={itemVariants}
+                className="group relative overflow-hidden rounded-3xl border border-[#ebd98d]/40 bg-white/60 p-6 shadow-[0_20px_50px_-35px_rgba(16,14,6,0.3)] backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-[#d2b53b]/50"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#d2b53b]/15 text-[#8a7420] transition-colors duration-300 group-hover:bg-[#d2b53b] group-hover:text-white">
+                    <Zap className="h-6 w-6" />
                   </div>
-                  <div>
-                    <div className="text-4xl font-bold text-[#100e06] mb-1 tracking-tight">
-                      <NumberTicker value={matches.length} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-3xl font-bold tracking-tight text-[#100e06]">
+                        <NumberTicker value={matches.length} />
+                      </span>
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-[#d2b53b] shadow-[0_0_10px_#d2b53b]" />
                     </div>
-                    <p className="text-[#100e06]/60 font-medium text-sm uppercase tracking-wider">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#100e06]/50">
                       Active Matches
                     </p>
                   </div>
-                </motion.div>
-
-                {/* Stat Card 3 */}
-                <motion.div
-                  variants={itemVariants}
-                  className="group relative overflow-hidden bg-white/40 backdrop-blur-md rounded-3xl p-6 border border-white/60 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
-                >
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#d2b53b]/10 to-transparent rounded-bl-full pointer-events-none" />
-
-                  <div className="relative z-10 h-full flex flex-col justify-between">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="p-3 bg-white rounded-2xl shadow-sm group-hover:bg-[#d2b53b] group-hover:text-white transition-colors duration-300">
-                        <Settings className="w-6 h-6" />
-                      </div>
-                    </div>
-                    <div>
-                      <p className="text-[#100e06]/90 font-semibold mb-3 text-lg leading-tight">
-                        Refine your criteria for better results
-                      </p>
-                      <Link href="/preferences" className="block">
-                        <Button className="w-full bg-[#d2b53b] hover:bg-[#c4a935] text-white border-none rounded-xl h-11 shadow-lg hover:shadow-[#d2b53b]/40 transition-all">
-                          Edit Preferences
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* Matches List */}
-              <div className="space-y-8">
-                <div className="flex items-center justify-between px-2">
-                  <h2 className="text-2xl font-bold text-[#100e06]">
-                    Top Picks for You
-                  </h2>
-                  <span className="text-sm font-medium text-[#100e06]/50">
-                    Showing {currentMatches.length} of {matches.length}
-                  </span>
                 </div>
+              </motion.div>
 
-                <motion.div
-                  layout
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mx-auto"
-                >
-                  <AnimatePresence mode="popLayout">
-                    {currentMatches.map((m) => (
-                      <motion.div
-                        layout
-                        key={m.userId}
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <MatchCard
-                          userId={m.userId}
-                          userImage={m.userImage}
-                          userName={m.userName}
-                          matchPercent={m.matchPercent}
-                          location={m.location}
-                          gender={m.gender}
-                          occupation={m.occupation}
-                        />
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </motion.div>
+              <motion.div
+                variants={itemVariants}
+                className="group relative overflow-hidden rounded-3xl bg-[#100e06] p-6 shadow-[0_30px_60px_-30px_rgba(16,14,6,0.6)] transition-all duration-500 hover:-translate-y-1"
+              >
+                <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#d2b53b]/30 blur-2xl" />
+                <div className="relative flex h-full flex-col justify-between gap-4">
+                  <p className="font-semibold leading-snug text-white/90">
+                    Refine your criteria for better results
+                  </p>
+                  <Button asChild variant="gold" className="h-11 w-full rounded-full">
+                    <Link href="/preferences">
+                      <Settings className="h-4 w-4" />
+                      Edit Preferences
+                    </Link>
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
 
-                {/* Pagination Controls */}
-                {totalPages > 1 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center justify-center gap-2 mt-12 mb-8"
-                  >
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      className="bg-white hover:bg-[#f0eadd] border-none shadow-sm rounded-full w-12 h-12 disabled:opacity-30 disabled:cursor-not-allowed"
-                    >
-                      <ChevronLeft className="w-5 h-5 text-[#100e06]" />
-                    </Button>
-
-                    <div className="flex items-center gap-2 bg-white/50 backdrop-blur-sm rounded-full px-4 py-2 border border-white/50 shadow-sm">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                        (page) => (
-                          <button
-                            key={page}
-                            onClick={() => handlePageChange(page)}
-                            className={`
-                                        w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300
-                                        ${
-                                          currentPage === page
-                                            ? "bg-[#d2b53b] text-white shadow-lg shadow-[#d2b53b]/30 scale-110"
-                                            : "text-[#100e06]/60 hover:bg-[#ebd98d]/20 hover:text-[#100e06]"
-                                        }
-                                    `}
-                          >
-                            {page}
-                          </button>
-                        )
-                      )}
-                    </div>
-
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      className="bg-white hover:bg-[#f0eadd] border-none shadow-sm rounded-full w-12 h-12 disabled:opacity-30 disabled:cursor-not-allowed"
-                    >
-                      <ChevronRight className="w-5 h-5 text-[#100e06]" />
-                    </Button>
-                  </motion.div>
-                )}
+            {/* Matches list */}
+            <div className="space-y-8">
+              <div className="flex items-end justify-between gap-4 border-b border-[#100e06]/[0.07] pb-4">
+                <h2 className="text-2xl font-bold tracking-tight text-[#100e06]">
+                  Top Picks for You
+                </h2>
+                <span className="rounded-full bg-[#d2b53b]/15 px-3 py-1 text-xs font-semibold text-[#8a7420]">
+                  Showing {currentMatches.length} of {matches.length}
+                </span>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+
+              <motion.div
+                layout
+                className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+              >
+                <AnimatePresence mode="popLayout">
+                  {currentMatches.map((m) => (
+                    <motion.div
+                      layout
+                      key={m.userId}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <MatchCard
+                        userId={m.userId}
+                        userImage={m.userImage}
+                        userName={m.userName}
+                        matchPercent={m.matchPercent}
+                        location={m.location}
+                        gender={m.gender}
+                        occupation={m.occupation}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <motion.nav
+                  aria-label="Pagination"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center justify-center gap-2 pt-6"
+                >
+                  <Button
+                    variant="soft"
+                    size="icon"
+                    aria-label="Previous page"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    className="h-11 w-11 rounded-full disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </Button>
+
+                  <div className="flex items-center gap-1.5 rounded-full border border-[#ebd98d]/40 bg-white/60 p-1.5 shadow-sm backdrop-blur-sm">
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                      (page) => (
+                        <button
+                          key={page}
+                          onClick={() => handlePageChange(page)}
+                          aria-label={`Page ${page}`}
+                          aria-current={currentPage === page ? "page" : undefined}
+                          className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d2b53b]/60 ${
+                            currentPage === page
+                              ? "bg-[#d2b53b] text-white shadow-md shadow-[#d2b53b]/30"
+                              : "text-[#100e06]/60 hover:bg-[#d2b53b]/15 hover:text-[#100e06]"
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      )
+                    )}
+                  </div>
+
+                  <Button
+                    variant="soft"
+                    size="icon"
+                    aria-label="Next page"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                    className="h-11 w-11 rounded-full disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </Button>
+                </motion.nav>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </PageShell>
   );
 }
